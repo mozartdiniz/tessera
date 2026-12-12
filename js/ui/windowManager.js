@@ -694,7 +694,7 @@ export class WindowManager {
 
         this.setCustomKeybindingHandler('switch-group',
             Shell.ActionMode.NORMAL,
-            this._startSwitcher.bind(this));
+            this._rotateAppWindows.bind(this));
 
         this.setCustomKeybindingHandler('switch-applications-backward',
             Shell.ActionMode.NORMAL,
@@ -702,7 +702,7 @@ export class WindowManager {
 
         this.setCustomKeybindingHandler('switch-group-backward',
             Shell.ActionMode.NORMAL,
-            this._startSwitcher.bind(this));
+            this._rotateAppWindows.bind(this));
 
         this.setCustomKeybindingHandler('switch-windows',
             Shell.ActionMode.NORMAL,
@@ -1737,6 +1737,34 @@ export class WindowManager {
 
         if (!tabPopup.show(binding.is_reversed(), binding.get_name(), binding.get_mask()))
             tabPopup.destroy();
+    }
+
+    // Tessera: Super+` (and Alt+`) works as Cmd+` on macOS. It brings the
+    // focused app's next window on this workspace to the front at once,
+    // with no popup; Shift goes the other way. The order is the windows'
+    // opening order, so repeated presses rotate through all of them
+    // instead of flipping between the two most recent.
+    _rotateAppWindows(display, window, event, binding) {
+        const focused = global.display.focus_window;
+        if (!focused)
+            return;
+        const app = Shell.WindowTracker.get_default().get_window_app(focused);
+        if (!app)
+            return;
+
+        const workspace = global.workspace_manager.get_active_workspace();
+        const windows = app.get_windows()
+            .filter(w => w === focused ||
+                (!w.minimized && !w.skip_taskbar &&
+                 w.located_on_workspace(workspace)))
+            .sort((a, b) => a.get_stable_sequence() - b.get_stable_sequence());
+        if (windows.length < 2)
+            return;
+
+        const step = binding.is_reversed() ? -1 : 1;
+        const index = windows.indexOf(focused);
+        const next = windows[(index + step + windows.length) % windows.length];
+        Main.activateWindow(next);
     }
 
     _startA11ySwitcher(display, window, event, binding) {

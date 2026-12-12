@@ -78,6 +78,7 @@ the login screen and can always go back.
 | Super+V | Clipboard history (with the Clipboard applet) |
 | Super+M | Notification list |
 | Super+F11 | Window list |
+| Super+` | Next window of the focused app, as Cmd+` on macOS (Shift+Super+` goes back) |
 
 ## Install
 
