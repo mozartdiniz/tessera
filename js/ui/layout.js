@@ -174,6 +174,7 @@ class UiActor extends St.Widget {
 
 const defaultParams = {
     trackFullscreen: false,
+    desktopOnly: false,
     affectsStruts: false,
 };
 
@@ -973,13 +974,15 @@ export const LayoutManager = GObject.registerClass({
     }
 
     _updateActorVisibility(actorData) {
-        if (!actorData.trackFullscreen)
+        if (!actorData.trackFullscreen && !actorData.desktopOnly)
             return;
 
         const monitor = this.findMonitorForActor(actorData.actor);
         // Dock tiles the Clip hides stay hidden through fullscreen changes
-        actorData.actor.visible = !actorData.actor.dockHidden &&
-                                  !(global.window_group.visible &&
+        actorData.actor.visible = (!actorData.desktopOnly || Main.sessionMode.hasWindows) &&
+                                  !actorData.actor.dockHidden &&
+                                  !(actorData.trackFullscreen &&
+                                    global.window_group.visible &&
                                     monitor &&
                                     monitor.inFullscreen);
     }
@@ -991,7 +994,7 @@ export const LayoutManager = GObject.registerClass({
      */
     updateChromeVisibility(actor) {
         const i = this._findActor(actor);
-        if (i >= 0 && this._trackedActors[i].trackFullscreen)
+        if (i >= 0 && (this._trackedActors[i].trackFullscreen || this._trackedActors[i].desktopOnly))
             this._updateActorVisibility(this._trackedActors[i]);
         else
             actor.visible = !actor.dockHidden;

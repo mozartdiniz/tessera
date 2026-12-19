@@ -597,7 +597,7 @@ export class RootMenu {
 
         menu.sourceItem = null;
         this._layer.remove_child(menu);
-        Main.layoutManager.addChrome(menu, {trackFullscreen: true});
+        Main.layoutManager.addChrome(menu, {trackFullscreen: true, desktopOnly: true});
         menu.setPinned(true);
         menu.select(null);
         menu.refresh();

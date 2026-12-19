@@ -298,33 +298,9 @@ async function _initializeUI() {
     layoutManager.init();
     overview.init();
 
-    // WindowMaker-style docks replace the top panel
-    // Untrack the panel so it neither shows nor reserves a strut, but
-    // keep it in the stage: panel code still queries its theme node.
-    // Keep it below the panel menus, as in stock: on shutdown uiGroup
-    // destroys children in order, and the panel buttons destroy their
-    // menus, which must still be alive then.
-    layoutManager.removeChrome(layoutManager.panelBox);
-    layoutManager.uiGroup.insert_child_below(layoutManager.panelBox, null);
-    layoutManager.panelBox.hide();
-    fixedWorkspaces = new FixedWorkspaces.FixedWorkspaces();
-    workspaceSets = new WorkspaceSets.WorkspaceSets();
-    new WorkspaceName.WorkspaceName();
-    dock = new Dock.DockManager();
-    launcher = new Launcher.Launcher();
-    rootMenu = new RootMenu.RootMenu();
-    desktopIcons = new DesktopIcons.DesktopIcons();
-    global.display.connectObject('overlay-key', () => {
-        if (sessionMode.isLocked || sessionMode.isGreeter)
-            return;
-        launcher.toggle();
-    });
-    // The dummy overview doesn't bind Super+A; show the launcher instead
-    wm.addKeybinding('toggle-application-view',
-        new Gio.Settings({schema_id: WindowManager.SHELL_KEYBINDINGS_SCHEMA}),
-        Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
-        Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
-        () => launcher.toggle());
+    if (sessionMode.hasWindows)
+        _initializeDesktop();
+
     // Normally kicked off by the panel's keyboard indicator
     InputSourceManager.getInputSourceManager().reload();
 
@@ -423,6 +399,36 @@ async function _initializeUI() {
             Scripting.runPerfScript(perfModule, perfOutput);
         }
     });
+}
+
+function _initializeDesktop() {
+    // WindowMaker-style docks replace the top panel
+    // Untrack the panel so it neither shows nor reserves a strut, but
+    // keep it in the stage: panel code still queries its theme node.
+    // Keep it below the panel menus, as in stock: on shutdown uiGroup
+    // destroys children in order, and the panel buttons destroy their
+    // menus, which must still be alive then.
+    layoutManager.removeChrome(layoutManager.panelBox);
+    layoutManager.uiGroup.insert_child_below(layoutManager.panelBox, null);
+    layoutManager.panelBox.hide();
+    fixedWorkspaces = new FixedWorkspaces.FixedWorkspaces();
+    workspaceSets = new WorkspaceSets.WorkspaceSets();
+    new WorkspaceName.WorkspaceName();
+    dock = new Dock.DockManager();
+    launcher = new Launcher.Launcher();
+    rootMenu = new RootMenu.RootMenu();
+    desktopIcons = new DesktopIcons.DesktopIcons();
+    global.display.connectObject('overlay-key', () => {
+        if (sessionMode.isLocked || sessionMode.isGreeter)
+            return;
+        launcher.toggle();
+    });
+    // The dummy overview doesn't bind Super+A; show the launcher instead
+    wm.addKeybinding('toggle-application-view',
+        new Gio.Settings({schema_id: WindowManager.SHELL_KEYBINDINGS_SCHEMA}),
+        Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
+        Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
+        () => launcher.toggle());
 }
 
 function _handleShowWelcomeScreen() {

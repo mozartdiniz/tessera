@@ -333,6 +333,7 @@ export class DockManager extends Signals.EventEmitter {
         Main.layoutManager.addChrome(tile, {
             affectsStruts: false,
             trackFullscreen: true,
+            desktopOnly: true,
         });
         this._tiles.set(tile.id, tile);
         if (this.clip.isMember(tile.id)) {
